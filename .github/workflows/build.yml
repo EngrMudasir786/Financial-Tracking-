@@ -1,0 +1,215 @@
+name: Build Financial Record APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip project if uploaded as zip
+        run: |
+          if [ ! -f index.html ]; then unzip -o ./*.zip; fi
+          ls -la
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Generate Android project
+        run: |
+          set -e
+          P=android-app
+          J=$P/app/src/main/java/com/mudasir/financialrecord
+          R=$P/app/src/main/res
+          mkdir -p $J $P/app/src/main/assets $R/drawable $R/values $R/mipmap-anydpi-v26
+          cp index.html $P/app/src/main/assets/index.html
+          echo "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" | base64 -d > $P/fr.keystore
+
+          cat > $P/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "FinancialRecord"
+          include ':app'
+          EOF
+
+          cat > $P/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.7.3' apply false }
+          EOF
+
+          cat > $P/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2g
+          android.useAndroidX=true
+          EOF
+
+          cat > $P/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.mudasir.financialrecord'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.mudasir.financialrecord"
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              signingConfigs {
+                  debug {
+                      storeFile file('../fr.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+              buildTypes {
+                  debug { signingConfig signingConfigs.debug }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+
+          cat > $P/app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:label="Financial Record"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
+                  android:allowBackup="true"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > $J/MainActivity.java <<'EOF'
+          package com.mudasir.financialrecord;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          public class MainActivity extends Activity {
+              private WebView web;
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  getWindow().setStatusBarColor(Color.parseColor("#0F766E"));
+                  web = new WebView(this);
+                  setContentView(web);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setAllowFileAccess(true);
+                  web.setWebViewClient(new WebViewClient());
+                  web.setWebChromeClient(new WebChromeClient());
+                  web.addJavascriptInterface(new Bridge(), "Android");
+                  web.loadUrl("file:///android_asset/index.html");
+              }
+
+              public class Bridge {
+                  @JavascriptInterface
+                  public void share(final String title, final String text) {
+                      runOnUiThread(new Runnable() {
+                          public void run() {
+                              Intent i = new Intent(Intent.ACTION_SEND);
+                              i.setType("text/plain");
+                              i.putExtra(Intent.EXTRA_SUBJECT, title);
+                              i.putExtra(Intent.EXTRA_TEXT, text);
+                              startActivity(Intent.createChooser(i, title));
+                          }
+                      });
+                  }
+              }
+
+              @Override
+              public void onBackPressed() {
+                  web.evaluateJavascript("window.onAndroidBack ? window.onAndroidBack() : false", new android.webkit.ValueCallback<String>() {
+                      public void onReceiveValue(String v) {
+                          if (!"true".equals(v)) finish();
+                      }
+                  });
+              }
+          }
+          EOF
+
+          cat > $R/values/colors.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources><color name="ic_bg">#0F766E</color></resources>
+          EOF
+
+          cat > $R/drawable/ic_fg.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#FDE68A" android:pathData="M54,26 m-8,0 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0"/>
+              <path android:fillColor="#D97706" android:pathData="M54,26 m-4.5,0 a4.5,4.5 0 1 0 9,0 a4.5,4.5 0 1 0 -9,0"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M32,36 h44 a4,4 0 0 1 4,4 v30 a4,4 0 0 1 -4,4 h-44 a4,4 0 0 1 -4,-4 v-30 a4,4 0 0 1 4,-4 z"/>
+              <path android:fillColor="#99F6E4" android:pathData="M28,46 h52 v6 h-52 z"/>
+              <path android:fillColor="#FDE68A" android:pathData="M64,54 h16 v12 h-16 a6,6 0 0 1 0,-12 z"/>
+              <path android:fillColor="#D97706" android:pathData="M67,60 m-2.4,0 a2.4,2.4 0 1 0 4.8,0 a2.4,2.4 0 1 0 -4.8,0"/>
+          </vector>
+          EOF
+
+          for N in ic_launcher; do
+          cat > $R/mipmap-anydpi-v26/$N.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_bg"/>
+              <foreground android:drawable="@drawable/ic_fg"/>
+          </adaptive-icon>
+          EOF
+          done
+
+      - name: Build APK
+        working-directory: android-app
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp android-app/app/build/outputs/apk/debug/app-debug.apk FinancialRecord.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FinancialRecord-APK
+          path: FinancialRecord.apk
+
+      - name: Publish release (direct APK download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Financial Record v${{ github.run_number }}
+          files: FinancialRecord.apk
